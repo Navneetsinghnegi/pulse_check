@@ -1,36 +1,48 @@
-Real-Time System Metrics Pipeline
-A high-performance data engineering project that captures system-level metrics (CPU, Memory), streams them through Apache Kafka, and persists them to MongoDB using an optimized batching strategy.
+# 🛰️ PulseCheck | Real-Time Metrics Pipeline
 
-🚀 Key Features
-Real-Time Data Streaming: Utilizes KafkaJS to decouple system metric production from data consumption.
+![NodeJS](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-000?style=for-the-badge&logo=apachekafka&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-Performance-Optimized Batching: Implements a time-based "flush" logic that reduces database write operations by 96% (from 1 write/sec to 2 writes/min).
+A high-performance data engineering pipeline designed to monitor system-level health (CPU & Memory) in real-time. This project demonstrates the use of **Apache Kafka** for decoupled event streaming and **MongoDB** for persistent storage using optimized batching techniques.
 
-Fault-Tolerant Architecture: Includes a "guard clause" and buffer-recovery logic to ensure no data is lost during database downtime or empty Kafka cycles.
+## 🚀 Key Features
 
-Modular TypeScript Schema: Features a strictly typed Mongoose schema for consistent metric storage and retrieval.
+* **Real-Time Data Streaming**: Leverages **KafkaJS** to decouple the metrics producer from the database consumer, ensuring high availability.
+* **Optimized Database Batching**: Implements a 30-second "flush" logic using `insertMany`, reducing database write operations from **3,600 to 120 per hour** (a 96% reduction).
+* **Fault-Tolerant Logic**: Includes guard clauses and buffer-recovery logic to ensure no data is lost during database outages.
+* **Type-Safe Architecture**: Uses a modular **TypeScript** schema for Mongoose to ensure consistent metric storage.
 
-🛠️ Tech Stack
-Backend: Node.js, TypeScript.
+## 🏗️ System Architecture
 
-Event Streaming: Apache Kafka, Zookeeper.
+1.  **Producer**: Interrogates `os.cpus()` and `os.freemem()` every **1 second** and streams results to a Kafka topic.
+2.  **Consumer**: Subscribes to the Kafka topic and manages an in-memory **Metrics Buffer**.
+3.  **Batcher**: Every **30 seconds**, the consumer flushes the accumulated buffer to MongoDB in a single, high-efficiency operation.
 
-Database: MongoDB, Mongoose.
+## 🛠️ Tech Stack
 
-Containerization: Docker, Docker Compose.
+* **Runtime**: Node.js (TypeScript)
+* **Message Broker**: Apache Kafka & Zookeeper
+* **Database**: MongoDB via Mongoose
+* **Infrastructure**: Docker & Docker Compose
 
-🏗️ System Architecture
-Producer: Captures os.cpus() and os.freemem() every 1 second and sends it to the system-metrics Kafka topic.
+## 🚦 Getting Started
 
-Consumer: Listens to the Kafka topic and pushes incoming messages into a global metricsBuffer.
+### 1. Prerequisites
+Ensure you have **Docker** and **Node.js** installed.
 
-Batcher: Every 30 seconds, the consumer flushes the buffer to MongoDB using insertMany for maximum efficiency.
+### 2. Installation
+```bash
+# Clone the repository
+git clone [https://github.com/Navneetsinghnegi/pulse_check](https://github.com/Navneetsinghnegi/pulse_check)
 
-🚦 Getting Started
-Clone the repo: git clone https://github.com/Navneetsinghnegi/pulse_check
+# Install dependencies
+npm install
 
-Start Infrastructure: docker-compose up -d (Starts Kafka, Zookeeper, and MongoDB).
+#Run the application
+npm run dev
 
-Install Dependencies: npm install
-
-Run the App: npm run dev
+# Start the Docker infrastructure
+docker-compose up -d
